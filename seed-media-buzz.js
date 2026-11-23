@@ -11,6 +11,40 @@ dotenv.config({ path: path.join(__dirname, '.env') })
 
 const MEDIA_BUZZ_DATA = [
   {
+    id: 'metro-india-epaper-2026-11-22',
+    title: 'Metro India E-Paper: Main Edition Coverage',
+    outlet: 'Metro India',
+    outletType: 'Print & Newspapers',
+    date: '22/11/2026',
+    category: 'E-Paper & Print',
+    badge: 'METRO INDIA E-PAPER',
+    image: '',
+    isClipping: false,
+    excerpt: 'Metro India main edition e-paper coverage of Swayamkrushi and related Hyderabad news.',
+    readTime: 'E-Paper Edition',
+    tags: ['Metro India', 'E-Paper', 'Hyderabad', 'Swayamkrushi'],
+    articleUrl: 'https://share.google/EE5rEX5R5rQBfYrKp',
+    featured: true,
+    order: -6
+  },
+  {
+    id: 'fpj-mumbai-epaper-2026-11-22',
+    title: 'FPJ Mumbai E-Paper: Swayamkrushi Coverage',
+    outlet: 'Free Press Journal Mumbai',
+    outletType: 'Print & Newspapers',
+    date: '22/11/2026',
+    category: 'E-Paper & Print',
+    badge: 'FPJ MUMBAI E-PAPER',
+    image: '',
+    isClipping: false,
+    excerpt: 'Free Press Journal Mumbai e-paper edition featuring Swayamkrushi’s work and celebrations.',
+    readTime: 'E-Paper Edition',
+    tags: ['FPJ', 'Free Press Journal', 'Mumbai', 'E-Paper'],
+    articleUrl: 'https://share.google/qRCg13Pq9tKZtvjBj',
+    featured: true,
+    order: -5
+  },
+  {
     id: 'deccan-chronicle-epaper-2026-11-17',
     title: 'Deccan Chronicle E-Paper: Swayamkrushi in Focus',
     outlet: 'Deccan Chronicle',
