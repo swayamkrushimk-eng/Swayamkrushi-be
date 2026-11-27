@@ -146,9 +146,17 @@ function isCreditsError(status, details = '') {
   )
 }
 
+function isVoiceNotFoundError(status, details = '') {
+  const text = String(details).toLowerCase()
+  return status === 404 || text.includes('voice_not_found') || text.includes('voice was not found')
+}
+
 function userSafeCartesiaError(status, details = '') {
   if (isCreditsError(status, details)) {
     return 'Voice narration credits have run out. Please add Cartesia credits and try again.'
+  }
+  if (isVoiceNotFoundError(status, details)) {
+    return 'Configured Cartesia voice was not found for this API key. Update CARTESIA voice id in server config.'
   }
   if (status === 401 || status === 403) {
     return 'Voice narration is temporarily unavailable.'
@@ -169,7 +177,10 @@ async function fetchChunkAudio(chunkText, apiKey) {
   const payload = {
     model_id: CONFIG.modelId,
     transcript: chunkText,
-    voice: CONFIG.voiceId,
+    voice: {
+      mode: 'id',
+      id: CONFIG.voiceId,
+    },
     output_format: {
       container: CONFIG.outputContainer,
       sample_rate: CONFIG.sampleRate,
@@ -208,10 +219,16 @@ async function fetchChunkAudio(chunkText, apiKey) {
         lastError = Object.assign(new Error(userSafeCartesiaError(response.status, errorText)), {
           status: isCreditsError(response.status, errorText)
             ? 402
-            : response.status >= 500
+            : isVoiceNotFoundError(response.status, errorText)
               ? 502
-              : response.status,
-          code: isCreditsError(response.status, errorText) ? 'TTS_CREDITS_EXHAUSTED' : undefined,
+              : response.status >= 500
+                ? 502
+                : response.status,
+          code: isCreditsError(response.status, errorText)
+            ? 'TTS_CREDITS_EXHAUSTED'
+            : isVoiceNotFoundError(response.status, errorText)
+              ? 'TTS_VOICE_NOT_FOUND'
+              : undefined,
           retryable,
         })
         if (!retryable || attempt === attempts) throw lastError

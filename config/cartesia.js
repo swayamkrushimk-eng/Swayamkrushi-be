@@ -4,8 +4,8 @@
  * Do not accept client overrides for voice, model, speed, volume, or sample rate.
  */
 export const CARTESIA_LOCKED_CONFIG = Object.freeze({
-  voiceId: '5a98515d-ec43-45de-a8aa-d998030a76f3',
-  voiceName: 'jay sir no audio noise',
+  voiceId: 'cd7ba3a1-aaa0-46c4-9c48-05dbe0cd5cf8',
+  voiceName: 'sir',
   modelId: 'sonic-3.6',
   sampleRate: 44100,
   speed: 1.0,
