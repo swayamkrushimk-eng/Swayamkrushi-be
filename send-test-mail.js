@@ -28,7 +28,7 @@ async function sendMail() {
           <p style="font-size: 13px; color: #666;">
             <strong>Organization:</strong> Swayamkrushi NGO<br/>
             <strong>Address:</strong> Survey No.687, 688, Jawaharnagar Village, Chennapur, Shamirpet Mandal, Secunderabad, Telangana.<br/>
-            <strong>Phone:</strong> +91 9704245454 · +91 9963766729<br/>
+            <strong>Phone:</strong> 9100106454 (B.Ed/course related inquiries) · 9493155401 (For general inquiries)<br/>
             <strong>Email:</strong> swayamkrushimk@gmail.com
           </p>
         </div>

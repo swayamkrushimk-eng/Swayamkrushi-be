@@ -18,11 +18,11 @@ const siteSettingSchema = new mongoose.Schema(
     },
     phone1: {
       type: String,
-      default: '+91 9704245454'
+      default: '9100106454'
     },
     phone2: {
       type: String,
-      default: '+91 9963766729'
+      default: '9493155401'
     },
     email: {
       type: String,

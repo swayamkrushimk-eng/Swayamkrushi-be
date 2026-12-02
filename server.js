@@ -316,7 +316,7 @@ app.post('/api/subscribers', async (req, res) => {
               <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;" />
               <p style="font-size: 12px; color: #777;">
                 Swayamkrushi NGO · Survey No.687, 688, Jawaharnagar Village, Secunderabad, Telangana.<br/>
-                Phone: +91 9704245454 · +91 9963766729 · Email: swayamkrushimk@gmail.com
+                Phone: 9100106454 (B.Ed/course related inquiries) · 9493155401 (For general inquiries) · Email: swayamkrushimk@gmail.com
               </p>
             </div>
           `
@@ -424,7 +424,7 @@ app.post('/api/newsletter/send', async (req, res) => {
             <div style="background: #fbf9f5; border-left: 4px solid #6e1e38; padding: 14px; border-radius: 4px; font-size: 13px; color: #554a40;">
               <strong>Swayamkrushi NGO</strong><br/>
               Survey No.687, 688, Jawaharnagar Village, Chennapur, Shamirpet Mandal, Secunderabad, Telangana.<br/>
-              Phone: +91 9704245454 · +91 9963766729 · Email: swayamkrushimk@gmail.com
+              Phone: 9100106454 (B.Ed/course related inquiries) · 9493155401 (For general inquiries) · Email: swayamkrushimk@gmail.com
             </div>
           </div>
 
@@ -559,8 +559,8 @@ app.get('/api/settings', async (req, res) => {
         key: 'main_settings',
         orgName: 'Swayamkrushi',
         tagline: 'A Haven for the Mentally Challenged Since 1987',
-        phone1: '+91 9100106454',
-        phone2: '+91 9963766729',
+        phone1: '9100106454',
+        phone2: '9493155401',
         email: 'swayamkrushimk@gmail.com',
         address: 'Survey No.687, 688, Jawaharnagar Village, Chennapur, Shamirpet Mandal, Secunderabad, Telangana.',
         regNo: 'Registered under Societies Registration Act & National Trust Act',
@@ -571,8 +571,8 @@ app.get('/api/settings', async (req, res) => {
         upiId: 'swayamkrushi@sbi'
       })
     } else if (settings.phone1 && (settings.phone1.includes('XXXXXXXXXX') || settings.phone1.includes('9704245454'))) {
-      settings.phone1 = '+91 9100106454'
-      await SiteSetting.updateOne({ key: 'main_settings' }, { $set: { phone1: '+91 9100106454' } })
+      settings.phone1 = '9100106454'
+      await SiteSetting.updateOne({ key: 'main_settings' }, { $set: { phone1: '9100106454' } })
     }
     res.json(settings)
   } catch (err) {
