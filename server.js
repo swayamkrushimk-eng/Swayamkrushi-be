@@ -19,6 +19,7 @@ import Insider from './models/Insider.js'
 import CommitteeMember from './models/CommitteeMember.js'
 import MediaBuzz from './models/MediaBuzz.js'
 import EventImage from './models/EventImage.js'
+import Announcement from './models/Announcement.js'
 import ttsRouter from './routes/tts.js'
 
 dotenv.config()
@@ -1113,6 +1114,135 @@ app.delete('/api/events/:id', async (req, res) => {
     res.json({ message: 'Event deleted successfully', id: req.params.id })
   } catch (err) {
     res.status(500).json({ error: 'Failed to delete event', details: err.message })
+  }
+})
+
+// ─── ANNOUNCEMENTS API ───────────────────────────────────────────────────
+function normalizeAnnouncementImages(body = {}) {
+  let images = []
+  if (Array.isArray(body.images)) {
+    images = body.images
+      .map((item) => {
+        if (typeof item === 'string') return item.trim()
+        return (item?.url || item?.imageUrl || item?.src || '').trim()
+      })
+      .filter(Boolean)
+  }
+  if (!images.length && body.imageUrl) images = [body.imageUrl.trim()]
+  return [...new Set(images)]
+}
+
+function normalizeAnnouncement(body = {}) {
+  return {
+    title: typeof body.title === 'string' ? body.title.trim() : '',
+    description: typeof body.description === 'string' ? body.description.trim() : '',
+    images: normalizeAnnouncementImages(body)
+  }
+}
+
+app.get('/api/announcements', async (req, res) => {
+  try {
+    const announcements = await Announcement.find().sort({ createdAt: -1 })
+    res.json(announcements)
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch announcements', details: err.message })
+  }
+})
+
+app.get('/api/announcements/current', async (req, res) => {
+  try {
+    const current = await Announcement.findOne({ status: 'active' }).sort({ createdAt: -1 })
+    res.json(current || null)
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch current announcement', details: err.message })
+  }
+})
+
+app.get('/api/announcements/:id', async (req, res) => {
+  try {
+    const item = await Announcement.findById(req.params.id)
+    if (!item || item.status !== 'active') {
+      return res.status(404).json({ error: 'Announcement not found' })
+    }
+    res.json(item)
+  } catch (err) {
+    res.status(404).json({ error: 'Announcement not found' })
+  }
+})
+
+app.post('/api/announcements', async (req, res) => {
+  try {
+    const data = normalizeAnnouncement(req.body)
+    if (!data.title) {
+      return res.status(400).json({ error: 'Announcement title is required' })
+    }
+    if (!data.images.length) {
+      return res.status(400).json({ error: 'Upload at least one image' })
+    }
+    const item = new Announcement({ ...data, status: 'active', eventId: null })
+    await item.save()
+    res.status(201).json(item)
+  } catch (err) {
+    res.status(400).json({ error: 'Failed to create announcement', details: err.message })
+  }
+})
+
+app.put('/api/announcements/:id', async (req, res) => {
+  try {
+    const existing = await Announcement.findById(req.params.id)
+    if (!existing) return res.status(404).json({ error: 'Announcement not found' })
+    if (existing.status === 'moved') {
+      return res.status(400).json({ error: 'Announcement already moved to events' })
+    }
+    const data = normalizeAnnouncement(req.body)
+    if (!data.title) {
+      return res.status(400).json({ error: 'Announcement title is required' })
+    }
+    if (!data.images.length) {
+      return res.status(400).json({ error: 'Upload at least one image' })
+    }
+    const item = await Announcement.findByIdAndUpdate(req.params.id, data, { new: true, runValidators: true })
+    res.json(item)
+  } catch (err) {
+    res.status(400).json({ error: 'Failed to update announcement', details: err.message })
+  }
+})
+
+app.delete('/api/announcements/:id', async (req, res) => {
+  try {
+    const item = await Announcement.findByIdAndDelete(req.params.id)
+    if (!item) return res.status(404).json({ error: 'Announcement not found' })
+    res.json({ message: 'Announcement deleted successfully', id: req.params.id })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to delete announcement', details: err.message })
+  }
+})
+
+app.post('/api/announcements/:id/move-to-events', async (req, res) => {
+  try {
+    const existing = await Announcement.findById(req.params.id)
+    if (!existing) return res.status(404).json({ error: 'Announcement not found' })
+    if (existing.status === 'moved') {
+      return res.status(400).json({ error: 'Announcement already moved to events' })
+    }
+    if (!existing.images?.length) {
+      return res.status(400).json({ error: 'Announcement has no images to move' })
+    }
+    const firstEvent = await EventImage.findOne().sort({ order: 1 }).lean()
+    const album = normalizeEventAlbum({
+      title: existing.title,
+      caption: '',
+      media: existing.images.map((url) => ({ url, mediaType: 'image' })),
+      order: (firstEvent ? Number(firstEvent.order) || 0 : 0) - 1
+    })
+    const event = new EventImage(album)
+    await event.save()
+    existing.status = 'moved'
+    existing.eventId = event._id
+    await existing.save()
+    res.json({ announcement: existing, event: eventAlbumResponse(event) })
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to move announcement to events', details: err.message })
   }
 })
 
