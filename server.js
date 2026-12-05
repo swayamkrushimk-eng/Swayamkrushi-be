@@ -1231,7 +1231,7 @@ app.post('/api/announcements/:id/move-to-events', async (req, res) => {
     const firstEvent = await EventImage.findOne().sort({ order: 1 }).lean()
     const album = normalizeEventAlbum({
       title: existing.title,
-      caption: '',
+      caption: typeof existing.description === 'string' ? existing.description.trim() : '',
       media: existing.images.map((url) => ({ url, mediaType: 'image' })),
       order: (firstEvent ? Number(firstEvent.order) || 0 : 0) - 1
     })
