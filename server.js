@@ -1228,15 +1228,58 @@ app.post('/api/announcements/:id/move-to-events', async (req, res) => {
     if (!existing.images?.length) {
       return res.status(400).json({ error: 'Announcement has no images to move' })
     }
+
+    const title = typeof existing.title === 'string' ? existing.title.trim() : ''
+    const caption =
+      typeof existing.description === 'string' ? existing.description.trim() : ''
+    const announcementMedia = existing.images
+      .map((url) => (typeof url === 'string' ? url.trim() : ''))
+      .filter(Boolean)
+      .map((url) => ({
+        url,
+        mediaType: isEventVideoUrl(url) ? 'video' : 'image',
+        videoThumbnailUrl: ''
+      }))
+
     const firstEvent = await EventImage.findOne().sort({ order: 1 }).lean()
-    const album = normalizeEventAlbum({
-      title: existing.title,
-      caption: typeof existing.description === 'string' ? existing.description.trim() : '',
-      media: existing.images.map((url) => ({ url, mediaType: 'image' })),
-      order: (firstEvent ? Number(firstEvent.order) || 0 : 0) - 1
-    })
-    const event = new EventImage(album)
-    await event.save()
+    const firstOrder = Number(firstEvent?.order)
+    const topOrder = (Number.isFinite(firstOrder) ? firstOrder : 0) - 1
+
+    // Reuse an existing same-title album (often created via Add Event at the bottom)
+    // so Move promotes it to the top instead of creating a duplicate that looks "missing".
+    const escapedTitle = title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    let event = title
+      ? await EventImage.findOne({ title: new RegExp(`^${escapedTitle}$`, 'i') }).sort({ order: -1 })
+      : null
+
+    if (event) {
+      const existingMedia = Array.isArray(event.media) ? event.media : []
+      const seen = new Set(
+        existingMedia.map((item) => (item?.url || '').trim()).filter(Boolean)
+      )
+      const mergedMedia = [
+        ...existingMedia,
+        ...announcementMedia.filter((item) => item.url && !seen.has(item.url))
+      ]
+      const album = normalizeEventAlbum({
+        title: event.title || title,
+        caption: (typeof event.caption === 'string' && event.caption.trim()) || caption,
+        media: mergedMedia,
+        order: topOrder
+      })
+      Object.assign(event, album)
+      await event.save()
+    } else {
+      const album = normalizeEventAlbum({
+        title,
+        caption,
+        media: announcementMedia,
+        order: topOrder
+      })
+      event = new EventImage(album)
+      await event.save()
+    }
+
     existing.status = 'moved'
     existing.eventId = event._id
     await existing.save()
